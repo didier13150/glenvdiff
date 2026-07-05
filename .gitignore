@@ -1,0 +1,5 @@
+glenvdiff
+.gitlab.*id
+*.log
+.gitlab-*.json
+*.log
