@@ -103,8 +103,12 @@ func main() {
 		haveDiff := false
 		val := make(map[string]string)
 		for _, env := range envs {
-			value := getValue(&glvar, varKey, env)
-			val[env] = value
+			value, inenv := getValue(&glvar, varKey, env)
+			key := env
+			if inenv != env {
+				key = fmt.Sprintf("%s from %s", env, inenv)
+			}
+			val[key] = value
 			if refVal == "" {
 				refVal = value
 			} else if refVal != value {
@@ -134,11 +138,16 @@ func printDiffSimple(diff *map[string]map[string]string) {
 	}
 }
 
-func getValue(glvar *gllib.GitlabVar, key string, env string) string {
+func getValue(glvar *gllib.GitlabVar, key string, env string) (string, string) {
 	for _, varItem := range glvar.FileData {
 		if varItem.Key == key && varItem.Env == env {
-			return varItem.Value
+			return varItem.Value, env
 		}
 	}
-	return ""
+	for _, varItem := range glvar.FileData {
+		if varItem.Key == key && varItem.Env == "*" {
+			return varItem.Value, "global"
+		}
+	}
+	return "", ""
 }
