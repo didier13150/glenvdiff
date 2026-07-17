@@ -105,7 +105,7 @@ func main() {
 		for _, env := range envs {
 			value, inenv := getValue(&glvar, varKey, env)
 			key := env
-			if inenv != env {
+			if inenv != "" && inenv != env {
 				key = fmt.Sprintf("%s from %s", env, inenv)
 			}
 			val[key] = value
